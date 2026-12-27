@@ -36,7 +36,7 @@ namespace Minicar
     [Serializable]
     public class ArrowSignData
     {
-        public float x, post_y0, post_y1, board_w, board_h, board_z0, post_h, post_r;
+        public float x, post_y0, post_y1, board_w, board_h, board_z0, post_h, post_r, foot_len;
     }
 
     [Serializable]

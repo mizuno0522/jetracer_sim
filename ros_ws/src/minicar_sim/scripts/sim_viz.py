@@ -432,7 +432,9 @@ class SimViz(Node):
         frame.points = []
         for py in (py0, py1):           # 支柱
             frame.points += [Point(x=float(sx), y=float(py), z=0.0),
-                             Point(x=float(sx), y=float(py), z=ph)]
+                             Point(x=float(sx), y=float(py), z=ph),
+                             Point(x=float(sx - ARROW_SIGN['foot_len'] / 2.0), y=float(py), z=0.01),    # 足の棒
+                             Point(x=float(sx + ARROW_SIGN['foot_len'] / 2.0), y=float(py), z=0.01)]
         frame.points += [Point(x=float(sx), y=float(py0), z=ph),   # 上桟
                          Point(x=float(sx), y=float(py1), z=ph)]
         arr.append(frame)
@@ -452,7 +454,7 @@ class SimViz(Node):
         board_t.pose.position.z = float(ph + 0.12)
         board_t.scale.z = 0.12
         board_t.color = rgba(0.35, 0.75, 0.45, 0.95)
-        board_t.text = '⑥矢印信号(h65-84cm)'
+        board_t.text = '⑥矢印信号(h40-60cm)'
         arr.append(board_t)
 
         # 走行軌跡の色 = 速度 の凡例。コースの左外側に縦のカラーバーで置く。

@@ -319,7 +319,7 @@ namespace Minicar
         {
             var s = Data.arrow_sign;
             var sus = Lit(kSus, null, 0.7f);
-            // 門型フレーム: 左右の支柱 (壁の上) と上の横棒
+            // 門型フレーム: 左右の支柱 (壁の板のすぐ外側)、足元の 30cm の棒 (壁と平行)、上の横棒 (規約 p.30)
             foreach (float py in new[] { s.post_y0, s.post_y1 })
             {
                 var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -328,6 +328,7 @@ namespace Minicar
                 post.transform.position = RosFrame.ToUnity(s.x, py, s.post_h * 0.5f);
                 post.transform.localScale = new Vector3(s.post_r * 2f, s.post_h * 0.5f, s.post_r * 2f);
                 post.GetComponent<Renderer>().sharedMaterial = sus;
+                Box("ArrowFoot", RosFrame.ToUnity(s.x, py, s.post_r), new Vector3(s.post_r * 2f, s.post_r * 2f, s.foot_len), Quaternion.identity, sus);
             }
             float span = s.post_y1 - s.post_y0, midY = (s.post_y0 + s.post_y1) * 0.5f;
             Box("ArrowTopBar", RosFrame.ToUnity(s.x, midY, s.post_h), new Vector3(span, 0.02f, 0.02f), Quaternion.identity, sus);
