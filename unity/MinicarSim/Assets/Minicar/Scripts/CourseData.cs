@@ -42,7 +42,7 @@ namespace Minicar
     [Serializable]
     public class LightData
     {
-        public float x, y, z, bar_ew, bar_ns, bar_z, leg_r;
+        public float x, y, z, bar_ns, leg_span, bar_z, leg_r;
     }
 
     [Serializable]

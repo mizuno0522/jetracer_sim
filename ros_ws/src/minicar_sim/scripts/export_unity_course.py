@@ -113,7 +113,7 @@ def build(profile=DEFAULT_PROFILE, route=None):
                         post_h=ARROW_SIGN['post_h'],
                         post_r=ARROW_SIGN['post_r']),
         light=dict(x=LIGHT_POS[0], y=LIGHT_POS[1], z=LIGHT_POS[2],
-                   bar_ew=LIGHT_RIG['bar_ew'], bar_ns=LIGHT_RIG['bar_ns'],
+                   bar_ns=LIGHT_RIG['bar_ns'], leg_span=LIGHT_RIG['leg_span'],
                    bar_z=LIGHT_RIG['bar_z'], leg_r=LIGHT_RIG['leg_r']),
         tunnel_height_m=1.33,            # レギュレーション: 高さ 133cm・上部 OPEN
         # ★ vehicle_profile.camera が定義元 (224×224・15 Hz の凍結値もここから)
