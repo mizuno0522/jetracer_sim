@@ -68,6 +68,7 @@ namespace Minicar
             BuildRoom();
             BuildWalls();
             BuildWallFeet();
+            RoomCushions();
             BuildAreas();
             BuildParking();
             BuildStartLines();
