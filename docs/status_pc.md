@@ -12,7 +12,7 @@ sim PC (Ubuntu 22.04.5・Humble desktop・AMD 内蔵 GPU = CUDA 無し・Unity 6
 | 2 ホスト直結 (P9) | 完了 (下の節)。PC の enp5s0 は NetworkManager の `jetracer-link` (192.168.10.2)。既存 sim 用の `sim_link` (192.168.0.20) とは排他で、戻すときは `sudo nmcli con up sim_link` |
 | DDS | `rmw_cyclonedds_cpp` 導入済み。`scripts/sim_env.sh` が有線のリンク状態で `~/cyclonedds-wired.xml` / `~/cyclonedds-local.xml` を自動で選ぶ |
 | Unity 中継 | `scripts/setup_ws.sh` が `ros_ws/src/ros_tcp_endpoint` に取り込む (この PC は `~/ros2_unity_ws` の checkout を symlink) |
-| Unity プレイヤー | ソースはリポジトリの `unity/MinicarSim`、ビルドは `scripts/build_unity.sh` → `~/jetracer/unity/player`。他チーム向けはビルド済みを [Release v0.2.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.2.0) に置き `scripts/get_unity_player.sh` で取る |
+| Unity プレイヤー | ソースはリポジトリの `unity/MinicarSim`、ビルドは `scripts/build_unity.sh` → `~/jetracer/unity/player`。他チーム向けはビルド済みを Release に置き `scripts/get_unity_player.sh` で取る (他チーム向けの手順は [v0.3.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.3.0)、立体の会場は [v0.4.1](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.1)) |
 | カメラ幾何 (Unity) | `course.json` の `fx, fy, cx, cy, k1, k2`・`render_tan_*` で描く (下の節)。推定値 (高さ 0.148 m・下向き 50.9°・水平 144°/垂直 120°・fy/fx 1.78) で OpenCV 描画と一致 |
 | 他チームの JetRacer 標準コード | `jetracer_compat` で無改造のまま sim で走る (下の節)。v0.1.1 として公開 |
 | sim→real 画像変換 | 3 回目 (標準 CUT + 形を保つ損失) で合格。F 値 0.832 (下の節・[sim2real.md](sim2real.md))。9/27 の実画像を足した追加学習 (cut_004・005) は sim に無い赤い壁を描いて不合格。A 側に壁に寄った場面が無いのが原因で、カメラ較正のあと撮り直す。当面は cut_003 |
