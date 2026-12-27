@@ -107,6 +107,7 @@ python3 tools/preview_circuit.py --course unity/course_fuji_real_rx7.json --s 12
 python3 tools/preview_circuit.py --course unity/course_fuji_real_rx7.json --s 2600 --view scenic --out /tmp/view.png  # 景色
 python3 tools/preview_circuit.py --course unity/course_fuji_real_rx7.json --view grandstand --out /tmp/gs.png     # メインスタンドから富士山
 python3 tools/preview_circuit.py --course unity/course_fuji_real_rx7.json --view panasonic --out /tmp/pana.png    # 最終コーナーと富士山
+python3 tools/preview_circuit.py --course unity/course_fuji_real_rx7.json --car ae86 --out /tmp/ae86.png          # 車の見た目を選ぶ (rx7・nd・b787・ae86)
 ```
 
 Unity の実際の画面で確かめるには、プレイヤーを撮影・計測モードで起動する (ROS 不要・画面が要る)。決めた位置 (既定 s = 0・1250・2600・3300 m) に
