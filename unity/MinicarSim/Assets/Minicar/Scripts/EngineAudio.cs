@@ -2,15 +2,14 @@
 //
 // エンジン: 燃焼ごとの短い圧力パルス (気筒・ローターごとに少し強さが違い、毎回わずかにばらつく) を
 //           排気管の共鳴 (帯域フィルタ 3 つ = 排気系の響き) と管の往復 (くし形フィルタ) に通し、踏むほど強く歪ませる。
-//   787B : 4 ローター R26B (エキセン軸 1 回転で 4 回燃焼・9,000 rpm で 600 Hz)。鋭いパルスと高い共鳴で金属的な絶叫、
-//          アクセルを戻すとアフターファイヤーの破裂音、ストレートカットのギアの唸り
+//   787B : 別の合成 (EngineSynth787B.cs)。実機の Jetson で鳴らしている音と同じもの (2026-12-27 に入れ替え)
 //   RX-7 : 2 ローター 13B (1 回転で 2 回) ＋ ターボの過給音。アイドルのばらつき (ロータリー特有の「ブロロ」)
 //   ND   : 直列 4 気筒 (1 回転で 2 回・4 回で 1 巡) の低めで丸い音、オープンなので風切り音が大きい
 // ほかに ロードノイズ (速度)・風切り音 (速度²)・タイヤのスキール (横加速度が限界付近 / 強いブレーキ)。
 //
 // 入力は /sim/render_state の車速・横加速度だけ (表示用)。アクセル開度は車速の変化から推定する。
 // ミニカーの車速は -soundvmax [m/s] を実車の最高速に当てて回転数を決める (見た目の演出で、物理には関係しない)。
-// tools/engine_sound.py が同じ式で WAV を書き出す (Unity 無しで聴いて確かめる)。式を変えたらそちらも合わせる。
+// tools/engine_sound.py が同じ式で WAV を書き出す (Unity 無しで聴いて確かめる。787B は tools/engine_synth.py)。式を変えたらそちらも合わせる。
 using UnityEngine;
 
 namespace Minicar
@@ -46,12 +45,6 @@ namespace Minicar
         {
             switch (s)
             {
-                case CarStyle.B787:
-                    // 実車の録音と帯域ごとの強さを比べて合わせた (2026-10-05)。400〜1000 Hz が中心で、2.5 kHz より上は少ない
-                    return new Voice { Pulses = 4, Cycle = 4, Idle = 1900, Red = 9000, Gears = new[] { 0.36f, 0.52f, 0.67f, 0.83f, 1f },
-                                       Sharp = 5f, Rasp = 0.45f, FormHz = new[] { 230f, 640f, 1500f }, FormGain = new[] { 1.3f, 1f, 0.75f },
-                                       FormQ = 1.6f, PipeHz = 230f, PipeFb = 0.42f, Drive = 2.6f, Pop = 1f, Whine = 0.008f,
-                                       Turbo = 0f, Wind = 0.5f, Level = 0.55f, Direct = 0.6f, CutHi = 5000f, Tilt = 3200f, Wobble = 0.02f };
                 case CarStyle.Rx7:
                     return new Voice { Pulses = 2, Cycle = 2, Idle = 900, Red = 8000, Gears = new[] { 0.27f, 0.42f, 0.58f, 0.75f, 1f },
                                        Sharp = 9f, Rasp = 0.40f, FormHz = new[] { 620f, 1500f, 3100f }, FormGain = new[] { 1f, 0.7f, 0.35f },
@@ -92,6 +85,13 @@ namespace Minicar
         float m_PopEnv, m_PrevThr;
         readonly float[] m_Fx1 = new float[3], m_Fx2 = new float[3], m_Fy1 = new float[3], m_Fy2 = new float[3];
         float[] m_Pipe;
+        // 787B の合成。512 サンプルごとに作って、Unity の求める長さに切り出す
+        const float k787BVolume = 0.8f;                 // 音量の制限の手前で掛ける (富士で、これまでの音と同じ大きさになる値)
+        EngineSynth787B m_787;
+        readonly float[] m_787Buf = new float[EngineSynth787B.Block];
+        int m_787Pos = EngineSynth787B.Block;
+        IdleRev m_IdleRev;
+        bool m_Real;                                    // 実車スケールの車速か
         int m_PipeIdx;
         uint m_Rng = 22222;
 
@@ -110,6 +110,13 @@ namespace Minicar
             e.m_ALatMax = Mathf.Max(0.5f, aLatMax);
             e.m_SampleRate = AudioSettings.outputSampleRate;
             e.m_Pipe = new float[Mathf.Max(8, Mathf.RoundToInt((e.m_SampleRate > 0 ? e.m_SampleRate : 48000) / e.m_Voice.PipeHz))];
+            e.m_Real = vmax > 10f;
+            if (style == CarStyle.B787)
+            {
+                e.m_787 = new EngineSynth787B(e.m_SampleRate > 0 ? e.m_SampleRate : 48000, !e.m_Real,
+                    Resources.Load<TextAsset>("EngineReverb787B").bytes, k787BVolume);
+                e.m_IdleRev = new IdleRev();
+            }
             // OnAudioFilterRead を確実に呼ばせるため、無音のループを鳴らしておく (中身はフィルタで上書き)
             src.clip = AudioClip.Create("silence", e.m_SampleRate, 1, e.m_SampleRate, false);
             src.loop = true;
@@ -136,6 +143,7 @@ namespace Minicar
 
             if (GrowVMax && Mathf.Abs(v) > m_VMax) m_VMax = Mathf.Min(8f, Mathf.Abs(v));
             float frac = Mathf.Clamp01(Mathf.Abs(v) / m_VMax);
+            if (m_787 != null) { Set787(Mathf.Abs(v), frac, Mathf.Abs(aLat), dt); return; }
             var vc = m_Voice;
             // 自動変速: 上がり切ったらシフトアップ、下がったらダウン
             float RpmAt(int g) => Mathf.Max(vc.Idle, vc.Red * frac / vc.Gears[g - 1]);
@@ -154,6 +162,35 @@ namespace Minicar
             m_Gain = Muted ? 0f : m_Volume * Near;
         }
 
+        void Set787(float v, float frac, float aLat, float dt)
+        {
+            // アクセル開度は届かないので車速と加速から見積もる。ミニカーは実機と同じ一次遅れ (0.3 秒) の逆算、実車は加速の大きさ
+            float pedal = m_Real ? Mathf.Clamp01(m_ALongF / (0.35f * m_ALatMax) + 0.25f) : Mathf.Clamp01((v + 0.3f * m_ALongF) / m_VMax);
+            bool brake = m_ALongF < (m_Real ? -3f : -1.2f), still = frac < 0.01f && m_ALongF < 0.2f;
+            if (still) { pedal = 0f; brake = false; }
+            if (m_IdleRev != null)                      // スタート前の空ぶかし。一度走り出したら、止まっても鳴らさない
+            {
+                if (still) pedal = (float)m_IdleRev.Step(dt); else m_IdleRev = null;
+            }
+            m_787.SetInput(brake ? 0f : pedal, brake, frac);
+            m_Rpm = (float)m_787.Rpm; m_Gear = m_787.Gear;
+            m_Slip = Mathf.Clamp01(Mathf.Clamp01((aLat / m_ALatMax - 0.85f) * 5f) + (m_ALongF < -0.7f * m_ALatMax && frac > 0.15f ? 0.5f : 0f));
+            m_Gain = Muted ? 0f : m_Volume * Near;
+        }
+
+        void Render787(float[] data, int channels, float sr)
+        {
+            float gain = m_Gain, sqAmp = 0.10f * m_Slip, w0 = 2f * Mathf.PI * 1150f / sr, r = 0.995f, b1 = 2f * r * Mathf.Cos(w0), b2 = -r * r;
+            for (int i = 0; i < data.Length; i += channels)
+            {
+                if (m_787Pos >= m_787Buf.Length) { m_787.Render(m_787Buf); m_787Pos = 0; }
+                float sq = Noise() * 0.01f + b1 * m_SqY1 + b2 * m_SqY2; m_SqY2 = m_SqY1; m_SqY1 = sq;    // タイヤのスキール (ほかの車と同じ)
+                m_Smooth += (gain - m_Smooth) * 0.0005f;
+                float y = (m_787Buf[m_787Pos++] + sq * sqAmp) * m_Smooth;
+                for (int c = 0; c < channels; c++) data[i + c] = y;
+            }
+        }
+
         float Noise()
         {
             // xorshift の白色雑音 (-1〜1)。音声スレッドで UnityEngine.Random は使えない
@@ -165,6 +202,7 @@ namespace Minicar
         {
             if (m_Pipe == null) return;
             float sr = m_SampleRate > 0 ? m_SampleRate : 48000f;
+            if (m_787 != null) { Render787(data, channels, sr); return; }
             Render(data, channels, sr);
         }
 
