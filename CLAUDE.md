@@ -4,7 +4,8 @@
 - 物理は vehicle_sim だけ (P3)。Unity は描く・鳴らすだけ
 - Unity は数値を持たない (P11)。コース・車両寸法・カメラは course_*.json (scripts/export_course.sh) から
 - 景色・質感・車体・エンジン音の式は Python に写しがある。変えたら必ず合わせる:
-  Landscape.cs / ProcTex.cs / CourseBuilder.Circuit.cs / CarModel.cs ↔ tools/preview_circuit.py
+  Landscape.cs / ProcTex.cs / CourseBuilder.Circuit.cs ↔ tools/preview_circuit.py
+  CarModel*.cs の断面・塗り分け・部品は tools/cs_car.py が C# を直接読む (合わせ直しは不要)。写しがあるのは class Shell の曲面の式とホイールだけ
   EngineAudio.cs ↔ tools/engine_sound.py、EngineSynth787B.cs ↔ tools/engine_synth.py (元は実機のリポジトリの minicar_common/engine_synth.py)
 
 ## 守るもの

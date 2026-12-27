@@ -8,7 +8,7 @@
 //   - 前後方向は断面の値を単調な 3 次補間でつなぎ、端は断面を中心へすぼめて丸く閉じる
 //   - 窓・パネルの合わせ目・ランプ・黒い樹脂は、曲面に貼る 1 枚の絵 (色 + 金属感・滑らかさ) に描く (Paint)。
 //     絵は実車の座標 (z, x, y) と断面上の位置 u (0〜7) で塗り分けるので、形を変えても場所がずれない
-// tools/preview_circuit.py が同じ式で描く (断面の表は正規表現で読む。St(…) の書き方を変えたら合わせる)
+// tools/cs_car.py (preview_circuit.py が使う) が断面・塗り分け・部品をこのソースから直接読む。曲面の式 (class Shell) を変えたら、そちらも合わせる
 using System.Collections.Generic;
 using UnityEngine;
 
