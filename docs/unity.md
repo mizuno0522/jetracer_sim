@@ -162,8 +162,8 @@ python3 tools/record_video.py --seconds 60 --scale 3 --hud -o ~/Videos/camera.mp
 
 | 起動引数 (Unity) | launch 引数 | 値 |
 |---|---|---|
-| `-owncar` / `-rivalcar` / `-rival2car` | `car:=` / `rival_car:=` / `rival2_car:=` | `b787` (オレンジ×グリーンのプロトタイプ・閉じたキャノピー・大きなリアウイング) / `nd` (ソウルレッドのロードスター・幌を開けた 2 シーター・右ハンドル) / `rx7` (イエローの FD 系クーペ)。省略で従来の見た目。3 台とも TT-02 の寸法 (WB 0.257 m・タイヤ径 64 mm) でロゴ・文字は無し |
-| `-sound on\|off\|auto` | `sound:=` | 自車のエンジン音・走行音。`auto` (既定) は実車スケールのコース (富士) でボディを選んだときだけ鳴らす。ミニカーの会場は電動のラジコンなので既定では鳴らさない (鳴らすなら `on`)。`-volume 0〜1`、`-soundvmax` (既定 3.0 m/s を実車の最高速に当てて回転数を決める)。**[M]** で消音 |
+| `-owncar` / `-rivalcar` / `-rival2car` | `car:=` / `rival_car:=` / `rival2_car:=` | `b787` (オレンジ×グリーンのプロトタイプ・閉じたキャノピー・大きなリアウイング) / `nd` (ソウルレッドのロードスター・幌を開けた 2 シーター・右ハンドル) / `rx7` (イエローの FD 系クーペ) / `ae86` (白黒の 3 ドアハッチバック)。省略で従来の見た目。大きさは実車の 1/10 |
+| `-sound on\|off\|auto` | `sound:=` | 自車のエンジン音・走行音。`auto` (既定) は実車スケールのコース (富士) では自車のボディを選んだとき、ミニカーの会場では `b787` を選んだ車だけ鳴らす (自車でも相手でもよく、相手の音は離れるほど小さい)。消すなら `off`。`-volume 0〜1`、`-soundvmax` (既定 3.0 m/s を実車の最高速に当てて回転数を決める)。**[M]** で消音 |
 
 ```bash
 ros2 launch minicar_sim sim_host.launch.py unity_player:=<Build/MinicarSim.x86_64> car:=b787 rival_car:=nd rival2_car:=rx7
@@ -172,6 +172,21 @@ ros2 launch minicar_sim sim_host.launch.py unity_player:=<Build/MinicarSim.x86_6
 エンジン音は音源ファイルを使わず合成する (`EngineAudio.cs`)。787B は 4 ローター (1 回転で 4 回燃焼) の高く鋭い音、RX-7 は 2 ローター＋ターボの過給音、
 ND は直列 4 気筒の丸い音にオープンの大きな風切り音。ほかにロードノイズ・風切り音・タイヤのスキール (横加速度が 0.45 g の 85 % を超えたとき、強いブレーキ)。
 回転数は車速から自動変速で決め、アクセル開度は車速の変化から推定する (render_state に指令は無いため)。
+
+### 相手の車の速さ
+
+`spawn_opponent: true` で出す相手は、決勝の優勝車と同じ 1 周 8.57 秒 (3 分で 21 周) の速さで走る (`config/sim.yaml` の `opponent_lap_s`)。
+曲がり角で遅く、直線で速い (`scripts/race_pace.py`)。`opponent_lap_s: 0` で、これまでの一定の速さ (`opponent_speed_mps`) に戻る。
+
+### 決めた走りを動画にする
+
+ROS を使わず、記録した 3 台の走りを 1 コマずつ止めて描く (`DemoPlayer.cs`)。パソコンが遅くても滑らかな動画になる。
+
+```bash
+MinicarSim.x86_64 -demorender <フォルダ> -gsply <venue.ply> -owncar ae86 -rivalcar rx7 -rival2car b787
+```
+
+フォルダに `car0.csv`〜`car2.csv` (走り) と `shots.json` (カメラの置き方) を入れる。書式は `DemoPlayer.cs` の先頭。ML-Agents の記録名 `-demo` とは別の引数。
 
 ## 3 台レース (`tools/race/race3.sh`、2026-09-29)
 
