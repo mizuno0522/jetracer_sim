@@ -16,6 +16,7 @@ sim PC 側 (実車に無いもの) を起動する。JetRacer sim 版。
 Jetson 側は jetracer_stack/vehicle_stack.launch.py。
 """
 import os
+import sys
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -58,6 +59,24 @@ class UnityPlayerPath(Substitution):
         except Exception as e:                   # 選べなければ Built-in
             print(f'[sim_host] unity_player:=auto: {script} を実行できない ({e})。Built-in 版を使う')
             return builtin
+
+
+class VenueGfxArg(Substitution):
+    """venue:= のとき、Linux では Vulkan で起動させる (-force-vulkan)。
+
+    Linux のプレイヤーは何も指定しないと OpenGL Core で起動し、立体の会場 (GaussianSplatting の compute) が描けない (docs/venue.md)。
+    会場なしは従来どおり (OpenGL) にして、センサ画像と速さを変えない。
+    """
+
+    def __init__(self, venue):
+        super().__init__()
+        self._venue = venue
+
+    def describe(self):
+        return 'VenueGfxArg()'
+
+    def perform(self, context):
+        return '-force-vulkan' if context.perform_substitution(self._venue) and sys.platform.startswith('linux') else ''
 
 
 def generate_launch_description():
@@ -204,6 +223,7 @@ def generate_launch_description():
                  '-quality', LaunchConfiguration('quality'),
                  '-gsply', LaunchConfiguration('venue'),
                  '-gschase', LaunchConfiguration('venue_chase'),
+                 VenueGfxArg(LaunchConfiguration('venue')),
                  PythonExpression(["'-mlagents' if '", LaunchConfiguration('mlagents'), "' == 'true' else '-nomlagents'"]),
                  '-demo', LaunchConfiguration('demo'),
                  # ビルドしたプレイヤーは、この引数が無いと学習器 (mlagents-learn) に繋ぎに行かない (エディタだけ既定で 5004 に繋ぐ)

@@ -4,6 +4,7 @@
 using System.IO;
 using GaussianSplatting.Runtime;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Minicar
 {
@@ -101,6 +102,11 @@ namespace Minicar
         {
             if (string.IsNullOrEmpty(ply)) return;
             if (!File.Exists(ply)) { Debug.LogError("[GsVenue] ファイルが無い: " + ply); return; }
+            // OpenGL では GaussianSplatting の compute が作れず、コマごとに例外が出て何も写らない (Linux の既定は OpenGL Core)。
+            // Vulkan で起動する (-force-vulkan。sim_host.launch.py は venue:= のとき付ける)。それまでは従来の見た目で動かす
+            var api = SystemInfo.graphicsDeviceType;
+            if (api == GraphicsDeviceType.OpenGLCore || api == GraphicsDeviceType.OpenGLES3)
+            { Debug.LogError("[GsVenue] " + api + " では描けない。Vulkan で起動する (-force-vulkan)。従来の見た目で動く"); return; }
             foreach (var r in GameObject.Find("Course").GetComponentsInChildren<Renderer>(true))
                 if (!Keep(r)) r.gameObject.layer = kCourseLayer;
             AddWallMask(walls, wallTop, divider);
