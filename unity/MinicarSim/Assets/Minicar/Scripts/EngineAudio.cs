@@ -69,6 +69,10 @@ namespace Minicar
         static readonly float[] kBias = { 0.00f, 0.18f, -0.12f, 0.07f };
 
         public bool Muted { get; set; }
+        /// 聞こえる大きさ (0〜1)。ほかの車の音を、自車からの距離で小さくする
+        public float Near { get; set; } = 1f;
+        /// 渡された車速が最高速を超えたら、それを新しい最高速にする (相手の車は自車の諸元より速いことがある)
+        public bool GrowVMax { get; set; }
         public int Gear => m_Gear;
         public float Rpm => m_Rpm;
 
@@ -115,6 +119,13 @@ namespace Minicar
             return e;
         }
 
+        /// ミニカーの会場で鳴らす車: 787B を選んだ車 (0 = 自車、1・2 = 相手)。無ければ -1
+        public static int Find787B(CarModel own, CarModel rival, CarModel rival2) =>
+            own.Style == CarStyle.B787 ? 0 : rival.Style == CarStyle.B787 ? 1 : rival2.Style == CarStyle.B787 ? 2 : -1;
+
+        /// 自車からの距離 [m] → 聞こえる大きさ (1.3 m で半分)
+        public static float NearOf(float d) => 1f / (1f + Mathf.Pow(Mathf.Max(0f, d) / 1.3f, 1.5f));
+
         /// v [m/s]・aLat [m/s²] を毎フレーム渡す
         public void SetState(float v, float aLat, float dt)
         {
@@ -123,6 +134,7 @@ namespace Minicar
             m_PrevV = v; m_HasPrev = true;
             m_ALongF += (aLong - m_ALongF) * (1f - Mathf.Exp(-dt / 0.15f));
 
+            if (GrowVMax && Mathf.Abs(v) > m_VMax) m_VMax = Mathf.Min(8f, Mathf.Abs(v));
             float frac = Mathf.Clamp01(Mathf.Abs(v) / m_VMax);
             var vc = m_Voice;
             // 自動変速: 上がり切ったらシフトアップ、下がったらダウン
@@ -139,7 +151,7 @@ namespace Minicar
                        + (m_ALongF < -0.7f * m_ALatMax && frac > 0.15f ? 0.5f : 0f);
 
             m_Rpm = rpm; m_Thr = thr; m_SpeedFrac = frac; m_Slip = Mathf.Clamp01(slip);
-            m_Gain = Muted ? 0f : m_Volume;
+            m_Gain = Muted ? 0f : m_Volume * Near;
         }
 
         float Noise()
