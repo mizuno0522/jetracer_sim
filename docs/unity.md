@@ -169,7 +169,8 @@ python3 tools/record_video.py --seconds 60 --scale 3 --hud -o ~/Videos/camera.mp
 ros2 launch minicar_sim sim_host.launch.py unity_player:=<Build/MinicarSim.x86_64> car:=b787 rival_car:=nd rival2_car:=rx7
 ```
 
-エンジン音は音源ファイルを使わず合成する (`EngineAudio.cs`)。787B は 4 ローター (1 回転で 4 回燃焼) の高く鋭い音、RX-7 は 2 ローター＋ターボの過給音、
+エンジン音は音源ファイルを使わず合成する (`EngineAudio.cs`)。787B は、実機の Jetson で鳴らしている音と同じ合成 (`EngineSynth787B.cs`、音色 `b787_live`。2026-12-27 に入れ替え) で、
+燃焼ごとのばらつき・荒さ・響きがある。スタート前は空ぶかしをする。ミニカーのコースではすぐに最高速へ届くので、音の上がり方をゆっくりにしてあり、主に 1〜2 速の音になる。RX-7 は 2 ローター＋ターボの過給音、
 ND は直列 4 気筒の丸い音にオープンの大きな風切り音。ほかにロードノイズ・風切り音・タイヤのスキール (横加速度が 0.45 g の 85 % を超えたとき、強いブレーキ)。
 回転数は車速から自動変速で決め、アクセル開度は車速の変化から推定する (render_state に指令は無いため)。
 

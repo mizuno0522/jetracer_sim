@@ -5,7 +5,7 @@
 - Unity は数値を持たない (P11)。コース・車両寸法・カメラは course_*.json (scripts/export_course.sh) から
 - 景色・質感・車体・エンジン音の式は Python に写しがある。変えたら必ず合わせる:
   Landscape.cs / ProcTex.cs / CourseBuilder.Circuit.cs / CarModel.cs ↔ tools/preview_circuit.py
-  EngineAudio.cs ↔ tools/engine_sound.py
+  EngineAudio.cs ↔ tools/engine_sound.py、EngineSynth787B.cs ↔ tools/engine_synth.py (元は実機のリポジトリの minicar_common/engine_synth.py)
 
 ## 守るもの
 - 3 つの版 (Built-in・URP・HDRP) は同じ仕様の絵を出す。違うのは PC への負荷だけ (2026-10-05 水野)。HDRP 版の絵が正で、

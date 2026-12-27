@@ -8,6 +8,8 @@ Unity の EngineAudio.cs と同じ式でエンジン音を合成し、WAV に書
   python3 tools/engine_sound.py --car all --outdir /tmp/sounds
   --legacy  変更前の合成 (倍音の足し合わせ) で鳴らす (比較用)
 
+787B は engine_synth.py (実機の Jetson で鳴らしている音、Unity は EngineSynth787B.cs) で鳴らす。--mini でミニカーの走り方 (最高速 3 m/s)。scipy が要る。
+
 ★EngineAudio.cs の式を変えたらここも合わせる。
 """
 import argparse
@@ -19,7 +21,8 @@ import wave
 import numpy as np
 
 VOICES = {
-    # 787B: 実車の録音と帯域ごとの強さを比べて合わせた (2026-10-05)。400〜1000 Hz が中心で、2.5 kHz より上は少ない。
+    # 787B: 2026-12-27 に engine_synth.py へ替えた。下の値は --legacy (変更前の音) と比べるときだけ使う。
+    # 実車の録音と帯域ごとの強さを比べて合わせた (2026-10-05)。400〜1000 Hz が中心で、2.5 kHz より上は少ない。
     # 低回転は 100〜250 Hz の粒。direct = 共鳴を通さない素の成分 (基音)、cut_hi・tilt = 高域の落とし方、wobble = 回転の揺らぎ
     'b787': dict(pulses=4, cycle=4, idle=1900, red=9000, gears=[0.36, 0.52, 0.67, 0.83, 1.0], sharp=5.0, rasp=0.45,
                  form_hz=[230, 640, 1500], form_gain=[1.3, 1.0, 0.75], form_q=1.6, pipe_hz=230, pipe_fb=0.42,
@@ -193,7 +196,31 @@ class Engine:
 
 
 
-def synth(name, sr=44100, legacy=False, seconds=32.0):
+def synth_787b(sr=44100, seconds=32.0, mini=False):
+    """Unity の EngineAudio.Set787 と同じ決め方で、車速と加速からアクセル開度を見積もって鳴らす"""
+    from engine_synth import EngineSynth, VOICES as V, BLOCK
+    voice = dict(V['b787_live'])
+    if not mini:
+        voice.pop('stretch')                 # 実車スケールは車速の上がり方が自然なので、伸ばさない
+    syn = EngineSynth(sr, voice=voice, volume=0.8)
+    vmax, a_max, alat = (3.0, 5.0, 4.4) if mini else (330 / 3.6, 9.0, 9.0)
+    dt, v, af, out = BLOCK / sr, 0.0, 0.0, []
+    for b in range(int(seconds / dt)):
+        t = b * dt
+        acc = 0.0 if t < 2 else a_max * max(0.0 if mini else 0.08, 1 - v / vmax) if t < 22 or t >= 25 else -a_max * 0.8
+        v1 = max(0.0, v + acc * dt)
+        af += ((v1 - v) / dt - af) * (1 - math.exp(-dt / 0.15))
+        v, frac = v1, min(1.0, v1 / vmax)
+        pedal = (v + 0.3 * af) / vmax if mini else af / (0.35 * alat) + 0.25
+        brake, still = af < (-1.2 if mini else -3.0), frac < 0.01 and af < 0.2
+        syn.set_input(0.0 if brake or still else pedal, brake and not still, frac)
+        out.append(syn.render(BLOCK))
+    return np.concatenate(out)
+
+
+def synth(name, sr=44100, legacy=False, seconds=32.0, mini=False):
+    if name == 'b787' and not legacy:
+        return synth_787b(sr, seconds, mini)
     v = VOICES[name]
     eng = Engine(v, sr, legacy)
     eng.name = name
@@ -254,12 +281,13 @@ def main():
     ap.add_argument('--outdir', default='.')
     ap.add_argument('--png', action='store_true')
     ap.add_argument('--legacy', action='store_true')
+    ap.add_argument('--mini', action='store_true', help='787B をミニカーの走り方で')
     ap.add_argument('--seconds', type=float, default=32.0)
     a = ap.parse_args()
     sr = 44100
     cars = list(VOICES) if a.car == 'all' else [a.car]
     for c in cars:
-        x = synth(c, sr, a.legacy, a.seconds)
+        x = synth(c, sr, a.legacy, a.seconds, a.mini)
         path = a.out if (a.out and len(cars) == 1) else os.path.join(a.outdir, f'engine_{c}{"_legacy" if a.legacy else ""}.wav')
         write_wav(path, x, sr)
         print(f'wrote {path}')
