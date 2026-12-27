@@ -63,6 +63,8 @@ vehicle_profile:
       motion_px_per_rad_s: 2.0    # ヨーレート 1 rad/s あたり横 2 px のブラー
       exposure_target: 125        # 自動露出の目標。飽和 (空・白壁) のぶん到達平均は目標の約 0.88 倍 → 実画像の平均 ~110 に合う
       exposure_tau_s: 0.4
+      highlight_max: 0            # 明るい側 5% の上限 (白飛び防止)。0 = 使わない。0 のとき、立体の会場 (-gsply) では 250 を使う
+      saturation: 1.0             # 色の鮮やかさ。立体の会場では 0.72 (実車の赤い板・マットの色に合わせた値)
       gamma: 1.0
       noise: 0.02
       post_dark: 0.25
