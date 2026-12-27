@@ -5,7 +5,7 @@
 set -e
 VERSION="${1:-v0.4.0}"
 DST="${JETRACER_VENUE:-$HOME/jetracer/unity/venue.ply}"
-SHA="d6ee7f593afd5152f846639f7f75f61c99acc9a448c9a7e05da09d4b0aa416d1"
+SHA="93a87e7faf5f0b772eebfabf5f56b704156deb05c76a26ed95922a70d5df7fbb"
 URL="https://github.com/mizuno0522/jetracer_sim/releases/download/${VERSION}/venue.ply"
 mkdir -p "$(dirname "$DST")"
 TMP="$(mktemp "$DST.XXXXXX")"
