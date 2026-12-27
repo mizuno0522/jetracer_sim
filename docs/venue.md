@@ -7,19 +7,21 @@
 - **信号機と車**: Unity の部品をそのまま重ねる (信号は走行中に変わるため)
 - 変わるのは**カメラ画像だけ**。物理・壁との接触・LiDAR は `vehicle_sim` のまま
 
-背景に写っていた人の頭は、立体のデータそのものをぼかしてある。
+背景に写っていた人は、立体のデータそのものをぼかしてある。車の高さだけでなく、立った高さや近くから見ても顔が分からないことを、72 か所の画像で確かめた。そのため、机と椅子のまわりは色がぼんやりしている。
 
-## 今の状態 (v0.4.0 の準備中)
+**会場のデータの扱い**: このリポジトリの MIT ライセンスは、会場のデータ (venue.ply) には及ばない。元の写真・動画の権利は、それぞれの撮影者にある。シミュレーションの用途で使い、差し支えがあれば Issue で知らせてほしい (配布を止める)。
 
-- **会場のデータ (venue.ply) の配布は準備中。** `get_venue.sh` は、配布が始まるまで取得に失敗する
+## 今の状態 (v0.4.0)
+
+- 会場のデータ (venue.ply、約 134 MB) は [Release v0.4.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.0) で配っている。`get_venue.sh` で取る
 - **組み立て済みの Linux 用プレイヤーは準備中。** v0.3.0 のプレイヤーは立体の会場を描けないので、それまでは `./scripts/build_unity.sh` で組み立てる (Unity Editor 6000.0.83f1 が要る)
-- 組み立てと動作を確かめたのは Mac の Unity 6000.7.1f1 だけ。Linux、Unity 6000.0.83f1、ROS 2 とつないだ動作は**まだ確かめていない**
+- Linux では、Unity 6000.0 と 6000.7.1f1 で組み立てと起動ができた。立体の会場を表示して確かめたのは Mac の Unity 6000.7.1f1 だけで、Linux と ROS 2 での表示は**まだ確かめていない**
 
 ## 使い方
 
 ```bash
 ./scripts/build_unity.sh                  # 立体の会場に対応したプレイヤーを組み立てる (組み立て済みの配布は準備中)
-./scripts/get_venue.sh                   # 会場のデータ (約 130 MB、配布は準備中) → ~/jetracer/unity/venue.ply
+./scripts/get_venue.sh                   # 会場のデータ (約 134 MB) → ~/jetracer/unity/venue.ply
 ros2 launch minicar_sim sim_host.launch.py unity_player:=auto venue:=$HOME/jetracer/unity/venue.ply
 ```
 
