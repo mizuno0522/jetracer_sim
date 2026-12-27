@@ -107,10 +107,10 @@ namespace Minicar
                     VenueTex.Board(128, 43, new Color32(238, 238, 234, 255), 0.012f, out var t, out var n);
                     return LitN(t, n, 0.88f, 0.15f, new Vector2(2f, 2f));
                 }
-                default:                                     // 坂道の白い板 (つや消し)
+                default:                                     // 坂道: 黒いスポンジシートとスロープ (つや消し。規約 解説②)
                 {
-                    VenueTex.Board(128, 44, new Color32(226, 224, 216, 255), 0.03f, out var t, out var n);
-                    return LitN(t, n, 0.35f, 0.3f, new Vector2(2f, 2f));
+                    VenueTex.Board(128, 44, new Color32(34, 34, 36, 255), 0.03f, out var t, out var n);
+                    return LitN(t, n, 0.08f, 0.3f, new Vector2(2f, 2f));
                 }
             }
         }
