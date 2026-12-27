@@ -3,7 +3,7 @@
 NVIDIA JetRacer (https://github.com/NVIDIA-AI-IOT/jetracer) ベースの車両ソフトを、**コードをほぼ変えずに**
 自動運転ミニカーバトル 2026 のコースの sim で走らせるための手順です。版は **v0.3.0 (試用版)**。
 
-**v0.4.0 で変わるもの** — 立体の会場のデータは [Release v0.4.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.0) で配っています。組み立て済みの Linux 用プレイヤーはまだ付いていないので、それまで下の手順は v0.3.0 のままです。 画像で学習したモデルを使っている方は、前の版と見え方が違うので注意してください:
+**v0.4.0 で変わるもの** — 立体の会場のデータは [Release v0.4.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.0) で配っています。立体の会場を描ける組み立て済みの Linux 用プレイヤーは [Release v0.4.1](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.1) にあります (`./scripts/get_unity_player.sh v0.4.1`。Linux では Vulkan が要ります: [venue.md](venue.md))。下の手順と信頼度の表は v0.3.0 のままです。 画像で学習したモデルを使っている方は、前の版と見え方が違うので注意してください:
 
 - **コースの寸法を規約に合わせて直した**: 坂道の位置 (仕切りの切れ目 5.95〜7.05 → 6.41〜7.46 m)、信号機の門 (高さ 155 → 65 cm、幅 155 cm)。参照線も引き直した
 - **カメラ画像の下に写る車体の柱を、実車と同じ暗い色に直した** (前は明るい灰色。立体の会場を使わないときも変わります)。立体の会場を使うと、JetRacer のカメラの青紫がかった色も再現します ([venue.md](venue.md) の `tint`)

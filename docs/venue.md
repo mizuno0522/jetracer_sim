@@ -11,16 +11,19 @@
 
 **会場のデータの扱い**: このリポジトリの MIT ライセンスは、会場のデータ (venue.ply) には及ばない。元の写真・動画の権利は、それぞれの撮影者にある。シミュレーションの用途で使い、差し支えがあれば Issue で知らせてほしい (配布を止める)。
 
-## 今の状態 (v0.4.0)
+## 今の状態 (v0.4.1)
 
 - 会場のデータ (venue.ply、約 134 MB) は [Release v0.4.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.0) で配っている。`get_venue.sh` で取る
-- **組み立て済みの Linux 用プレイヤーは準備中。** v0.3.0 のプレイヤーは立体の会場を描けないので、それまでは `./scripts/build_unity.sh` で組み立てる (Unity Editor 6000.0.83f1 が要る)
-- Linux では、Unity 6000.0 と 6000.7.1f1 で組み立てと起動ができた。立体の会場を表示して確かめたのは Mac の Unity 6000.7.1f1 だけで、Linux と ROS 2 での表示は**まだ確かめていない**
+- 組み立て済みの Linux 用プレイヤーは [Release v0.4.1](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.1) にある。`./scripts/get_unity_player.sh` で取る (v0.3.0 のプレイヤーは立体の会場を描けない)
+- **Linux では Vulkan が要る。** プレイヤーは何も指定しないと OpenGL Core で起動し、OpenGL では立体の会場を描けない (GaussianSplatting の compute が作れない)。
+  `sim_host.launch.py` は `venue:=` を付けたとき `-force-vulkan` を渡す (v0.4.1 から)。プレイヤーを直接起動するときは自分で `-force-vulkan` を付ける。
+  OpenGL で起動したときは、プレイヤーのログに `[GsVenue] OpenGLCore では描けない` と出て、従来の見た目で動く。会場なし (`venue:=` なし) は従来どおり OpenGL
+- Linux (Unity 6000.0.83f1、AMD Radeon、Vulkan) と ROS 2 で、車載カメラに会場が写り、毎秒 15 枚出ることを確かめた (2026-12-28)。Mac は Unity 6000.7.1f1 で確かめた
 
 ## 使い方
 
 ```bash
-./scripts/build_unity.sh                  # 立体の会場に対応したプレイヤーを組み立てる (組み立て済みの配布は準備中)
+./scripts/get_unity_player.sh             # 組み立て済みのプレイヤー (v0.4.1)。自分で組み立てるなら ./scripts/build_unity.sh
 ./scripts/get_venue.sh                   # 会場のデータ (約 134 MB) → ~/jetracer/unity/venue.ply
 ros2 launch minicar_sim sim_host.launch.py unity_player:=auto venue:=$HOME/jetracer/unity/venue.ply
 ```
