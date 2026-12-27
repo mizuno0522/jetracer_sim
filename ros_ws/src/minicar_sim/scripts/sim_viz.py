@@ -464,7 +464,8 @@ class SimViz(Node):
         board.scale.x = 0.03
         board.scale.y = float(2.0 * bw)
         board.scale.z = float(bz1 - bz0)
-        board.color = rgba(0.12, 0.12, 0.14, 0.95)
+        # 不透明度は必ず 1.0 (1 未満だと RViz2 が半透明として描き、奥の壁の線が板の上に透ける)
+        board.color = rgba(0.01, 0.01, 0.01)
         arr.append(board)
         # 走行軌跡の色 = 速度 の凡例。コースの左外側に縦のカラーバーで置く。
         # 文字だけの凡例だと「どの色が何 m/s か」が読み取れないため。
