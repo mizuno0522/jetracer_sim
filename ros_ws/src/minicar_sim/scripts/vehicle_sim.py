@@ -209,6 +209,7 @@ class VehicleSim(Node):
         # spawn_opponent=True で、自車の少し前を低速で走る相手を1台配置する。
         self.declare_parameter('spawn_opponent', False)
         self.declare_parameter('opponent_speed_mps', 0.6)
+        self.declare_parameter('opponent_lap_s', 0.0)      # >0: この時間で 1 周する速さの配分で走る (決勝並み = 8.57)。0 = 一定の速さ
         self.declare_parameter('opponent_lead_m', 0.8)     # 初期の車間
         self.declare_parameter('opponent_lateral_m', 0.0)  # コリドー中心からの横位置
         # 真値ベースで /opponent_info も publish するか
@@ -479,6 +480,8 @@ class VehicleSim(Node):
 
         self.spawn_opp = bool(p('spawn_opponent').value)
         self.opp_speed = float(p('opponent_speed_mps').value)
+        self.opp_lap = float(p('opponent_lap_s').value)
+        self.opp_profile = None
         self.opp_lead = float(p('opponent_lead_m').value)
         self.opp_lat = float(p('opponent_lateral_m').value)
         self.pub_opp_info = bool(p('publish_opponent_info').value)
@@ -1574,6 +1577,15 @@ class VehicleSim(Node):
         if self.opp_s is None:
             self.opp_s = (own_s + self.opp_lead) % total
 
+        # 決勝並みの速さ: コーナーで遅く直線で速い配分 (race_pace.py)
+        if self.opp_lap > 0.0:
+            if self.opp_profile is None:
+                from race_pace import for_lap
+                _, _, v, _ = for_lap(self.course.center, self.opp_lap)
+                self.opp_profile = v
+            v = self.opp_profile
+            self.opp_speed = float(v[int(self.opp_s / total * len(v)) % len(v)])
+
         # 他車を弧長方向へ前進
         self.opp_s = (self.opp_s + self.opp_speed * dt) % total
 
@@ -2340,9 +2352,9 @@ class VehicleSim(Node):
         検出器から見た彩度・輝度の分布も実物に近くなる。
 
         図柄 (parking-signal.pdf):
-          左 = シアン … 左に斜めの頭 + 右へ伸びる帯
-          右 = マゼンタ … その左右反転
-          中 = イエロー … 上向き矢印 (直進)
+          左 = 青 … 左に斜めの頭 + 右へ伸びる帯
+          右 = 紫 … その左右反転
+          中 = 緑 … 上向き矢印 (直進)
         """
         cv2 = self.cv2
         cols, rows = 96, 16          # LED の並び
@@ -2357,19 +2369,19 @@ class VehicleSim(Node):
                                           for x, y in pts], np.int32)], 1)
 
         d = self.arrow_dir
+        # 色と形はコース・レギュレーション △3 p.30 の写真 (左 = 青 / 右 = 紫 / 中 = 緑)。Unity の ArrowTexture.cs と同じ
         if d == ArrowSign.DIR_LEFT:
-            col = (255, 255, 0)                        # BGR: シアン
-            poly([(0.04, 1.00), (0.21, 0.00), (0.21, 1.00)])
-            poly([(0.21, 0.42), (0.96, 0.42), (0.96, 1.00), (0.21, 1.00)])
+            col = (242, 128, 41)                       # BGR: 青
+            poly([(0.08, 0.95), (0.23, 0.06), (0.23, 0.95)])
+            poly([(0.23, 0.36), (0.93, 0.36), (0.93, 0.95), (0.23, 0.95)])
         elif d == ArrowSign.DIR_RIGHT:
-            col = (255, 0, 255)                        # マゼンタ
-            poly([(0.96, 1.00), (0.79, 0.00), (0.79, 1.00)])
-            poly([(0.04, 0.42), (0.79, 0.42), (0.79, 1.00), (0.04, 1.00)])
+            col = (242, 41, 107)                       # 紫
+            poly([(0.92, 0.95), (0.77, 0.06), (0.77, 0.95)])
+            poly([(0.07, 0.36), (0.77, 0.36), (0.77, 0.95), (0.07, 0.95)])
         else:
-            col = (0, 255, 255)                        # イエロー (直進)
-            poly([(0.55, 0.00), (0.30, 0.62), (0.80, 0.62)])
-            poly([(0.03, 0.62), (0.97, 0.62), (0.97, 0.72), (0.03, 0.72)])
-            poly([(0.42, 0.62), (0.68, 0.62), (0.68, 1.00), (0.42, 1.00)])
+            col = (115, 250, 107)                      # 緑 (直進。予選はこれだけ)
+            poly([(0.50, 0.03), (0.07, 0.70), (0.93, 0.70)])
+            poly([(0.30, 0.70), (0.70, 0.70), (0.70, 0.97), (0.30, 0.97)])
 
         # 点灯セルを「粒」として描く (周囲 1px を黒く残す)
         ys, xs = np.nonzero(grid)

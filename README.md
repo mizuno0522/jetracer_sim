@@ -73,7 +73,8 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 | Jetson (実機) | `ros2 launch jetracer_bridge bridge.launch.py` ＋ 上の推論 |
 | スタート | `ros2 topic pub --once /run std_msgs/Bool "data: true"` |
 | 富士スピードウェイ (実車スケール) | `sim_host.launch.py course:=fuji vehicle_profile:=real_rx7 car:=rx7` (`real_nd`・`real_rx7`・`real_b787`。[docs/fuji.md](docs/fuji.md)) |
-| ボディ・エンジン音 | `sim_host.launch.py ... car:=b787 rival_car:=nd rival2_car:=rx7` (`b787`・`nd`・`rx7`。見た目と音だけ。[docs/unity.md](docs/unity.md)「ボディとエンジン音」) |
+| 立体の会場 (写真と図面から作ったコース。データの配布は準備中) | `./scripts/get_venue.sh` → `sim_host.launch.py unity_player:=auto venue:=$HOME/jetracer/unity/venue.ply` ([docs/venue.md](docs/venue.md)) |
+| ボディ・エンジン音 | `sim_host.launch.py ... car:=b787 rival_car:=ae86 rival2_car:=rx7` (`b787`・`nd`・`rx7`・`ae86`。見た目と音だけ。[docs/unity.md](docs/unity.md)「ボディとエンジン音」) |
 | プロコンで運転 (realtime) | `ros2 run joy game_controller_node` ＋ `python3 tools/teleop/joy_teleop.py --ros-args -p publish_actuator:=true` (`vehicle_stack` は上げない) |
 | ML-Agents (模倣 → PPO) | 学習器 `mlagents-learn tools/mlagents/config/minicar_bc_ppo.yaml ...` → `sim_host.launch.py sim_mode:=lockstep mlagents:=true` ＋ `tools/mlagents/mlagents_gateway.py`。人の運転の記録は `demo:=<名前>` ([docs/mlagents.md](docs/mlagents.md)) |
 | 3 台レース (PC 1 台・Unity) | `./tools/race/race3.sh` (3 台とも教師。`BLUE_MODEL=<onnx>` で青だけ方策。[docs/unity.md](docs/unity.md)「3 台レース」) |
@@ -99,8 +100,9 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 | ✅ ビルド・単体テスト 17 件 | Jetson (Orin Nano・JetPack 6.2.1・Humble) と sim PC (Ubuntu 22.04.5・AMD GPU) の両方 |
 | ✅ 閉ループ (1 台・Unity 無し) | realtime / lockstep とも。`scripts/run_sim_local.sh`・`scripts/smoke_test.sh` |
 | ✅ **2 ホスト接続 (P9)** | 1000BASE-T 直結で通った。画像 15 Hz・遅延 64 ms (Unity 描画) / 5 ms (OpenCV)、IMU 100 Hz・8 ms、往路 0.8 ms、教師で 24.0 s/周・衝突 0。[docs/setup.md](docs/setup.md) |
-| ✅ **参照線を TT-02 用に引き直した** | 中心線は坂道出口の右ヘアピンで R 0.42 m と δmax 27° の R_min 0.506 m を割っていた。最小曲率で引き直して最小 R 0.590 m・壁余裕 ≥ 0.177 m・全長 29.78 m (`tools/make_route.py` → `config/route_jetracer_tt02.yaml`、launch の既定)。2026-09-29 に②坂道の位置の訂正 (切れ目 6.41〜7.95 → 5.95〜7.05 m、minicarbattle2026 と同じ) に合わせて引き直した |
+| ✅ **参照線を TT-02 用に引き直した** | 中心線は坂道出口の右ヘアピンで R 0.42 m と δmax 27° の R_min 0.506 m を割っていた。最小曲率で引き直して最小 R 0.564 m・壁余裕 ≥ 0.178 m・全長 28.96 m (`tools/make_route.py` → `config/route_jetracer_tt02.yaml`、launch の既定)。2026-09-29 に②坂道の位置の訂正 (切れ目 6.41〜7.95 → 5.95〜7.05 m、minicarbattle2026 と同じ)、2026-12-27 に規約の寸法どおり 6.41〜7.46 m へ直して、それぞれ引き直した |
 | ✅ Unity 描画 | JetRacer 用の複製プロジェクト (`unity/MinicarSim`)。224×224・15 Hz、カメラの幾何は profile の 1 か所から (fx≠fy・樽型歪み)、実カメラ寄せの後処理 (周辺減光・ブラー・自動露出・柱)、駐車枠の P1/P2/P3、エピソード乱択化 (照明・床・観戦者・床の白テープ)、参照線のミニマップ表示 |
+| ✅ 立体の会場 | 車載カメラのコースを規約の寸法と写真から作った立体で描く (`venue:=`)。Mac で確認済み。**ROS 2・Linux・Jetson での確認はまだ** ([docs/venue.md](docs/venue.md)) |
 | ✅ 記録と録画 | `scripts/record.sh` (seed を変えて rosbag を N 本)・`record:=` (Unity 表示を mp4)・`tools/record_video.py` (車が見ている画を mp4) |
 | ✅ sim→real 画像変換 | CUT を PC の CPU で学習 (3 回目で合格、形の一致 F 値 0.83)。記録済みの bag を後から変換し、学習データの一部だけに混ぜる。自分の実画像で作り直す手順は [docs/sim2real.md](docs/sim2real.md) |
 | ✅ Jetson の画面をネット越しに | `scripts/setup_vnc.sh` (仮想ディスプレイ) / `--mirror` (普段の画面)。Mac からは SSH トンネル ([docs/setup.md](docs/setup.md)) |
@@ -128,6 +130,7 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 | [docs/architecture.md](docs/architecture.md) | 境界と凍結するトピック・sim を動かす 2 通りの車両ソフト・カメラの幾何・3 つの時計・ノードの契約 |
 | [docs/setup.md](docs/setup.md) | 2 ホスト (sim PC ＋ Jetson) の環境構築。`sudo ./scripts/setup_host.sh {jetson\|pc}` で一気に作る → `p9_check.sh` → P9 接続手順 |
 | [docs/unity.md](docs/unity.md) | Unity 環境 (プロジェクトの場所・course.json・ビルド・接続・未実装の描画) |
+| [docs/venue.md](docs/venue.md) | 立体の会場: 使い方・速さ・注意 |
 | [docs/docker.md](docs/docker.md) | sim PC の Docker (sim / learner) と踏みやすい 4 つ |
 | [docs/calibration.md](docs/calibration.md) | 走行ゼロで取る IMU 5 測定・サーボ/ESC とカメラの較正・陽性対照 |
 | [ros_ws/src/jetracer_compat/README.md](ros_ws/src/jetracer_compat/README.md) | 互換クラスの変換 (値 → パルス → δ・v) |

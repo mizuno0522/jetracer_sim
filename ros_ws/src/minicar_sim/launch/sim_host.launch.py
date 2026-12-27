@@ -33,9 +33,9 @@ class UnityPlayerPath(Substitution):
     3 つの版は同じ仕様の絵を出す (docs/hdrp.md) が、センサ画像は画素までは一致しない。画像で走る方策・検出器の評価・学習 (mlagents) では auto を使わず、版を決めて動かす。
     """
 
-    def __init__(self, value, mlagents):
+    def __init__(self, value, mlagents, venue):
         super().__init__()
-        self._value, self._mlagents = value, mlagents
+        self._value, self._mlagents, self._venue = value, mlagents, venue
 
     def describe(self):
         return 'UnityPlayerPath()'
@@ -48,6 +48,8 @@ class UnityPlayerPath(Substitution):
         builtin = os.path.join(os.environ.get('JETRACER_UNITY_PLAYER', os.path.expanduser('~/jetracer/unity/player')), 'MinicarSim.x86_64')
         if context.perform_substitution(self._mlagents) == 'true':
             return builtin                       # 学習は常に Built-in
+        if context.perform_substitution(self._venue):
+            return builtin                       # 立体の会場 (venue:=) は Built-in 版だけで確かめてある (docs/venue.md)
         # install 先からはリポジトリの場所が分からないので、JETRACER_SIM_ROOT か既定の置き場所で探す
         root = os.environ.get('JETRACER_SIM_ROOT', os.path.expanduser('~/jetracer/jetracer_sim'))
         script = os.path.join(root, 'scripts', 'pick_unity_player.sh')
@@ -126,13 +128,17 @@ def generate_launch_description():
         DeclareLaunchArgument('seed', default_value='0', description='エピソードの seed (imu_sim の乱択化)'),
         # 見た目・音・ML-Agents (Unity だけに効く。物理は変わらない)
         DeclareLaunchArgument('car', default_value='',
-                              description='自車のボディ: b787 | nd | rx7 (空なら従来の見た目)'),
+                              description='自車のボディ: b787 | nd | rx7 | ae86 (空なら従来の見た目)'),
         DeclareLaunchArgument('rival_car', default_value='', description='相手 (黄) のボディ'),
         DeclareLaunchArgument('rival2_car', default_value='', description='3 台目 (緑) のボディ'),
         DeclareLaunchArgument('sound', default_value='auto',
-                              description='エンジン音: on | off | auto (ボディを選んだときだけ on)'),
+                              description='エンジン音: on | off | auto (ミニカーの会場は b787 を選んだ車だけ、実車スケールのコースは自車のボディを選んだとき)'),
         DeclareLaunchArgument('quality', default_value='auto',
                               description='画質: low | medium | high | auto (GPU を見て選ぶ。mlagents:=true なら low。docs/hdrp.md)'),
+        DeclareLaunchArgument('venue', default_value='',
+                              description='写真から作った立体の会場 (.ply) の絶対パス。空なら従来の見た目 (docs/venue.md)'),
+        DeclareLaunchArgument('venue_chase', default_value='0',
+                              description='1 で追従視点にも立体の会場を描く (重い。カメラ画像の枚数が落ちる)'),
         DeclareLaunchArgument('mlagents', default_value='false',
                               description='true で Unity に ML-Agents のエージェントを作る (sim_mode:=lockstep と '
                                           'tools/mlagents/mlagents_gateway.py が要る。docs/mlagents.md)'),
@@ -189,13 +195,15 @@ def generate_launch_description():
             #        endpoint 経由では接続前の latched が届かないので引数でも渡す
             # -record: 空なら録画しない。Unity が描いた画面をそのまま ffmpeg (libx264 ultrafast) へ流すので
             #          デスクトップ録画 (x11grab) と違い Wayland でも黒画面にならず、描画も止まらない
-            cmd=[UnityPlayerPath(unity_player, LaunchConfiguration('mlagents')), '-rosip', '127.0.0.1', '-rosport', tcp_port, '-layout', 'aic', '-laps', '0', '-seed', seed,
+            cmd=[UnityPlayerPath(unity_player, LaunchConfiguration('mlagents'), LaunchConfiguration('venue')), '-rosip', '127.0.0.1', '-rosport', tcp_port, '-layout', 'aic', '-laps', '0', '-seed', seed,
                  '-fps', LaunchConfiguration('unity_fps'),
                  '-owncar', LaunchConfiguration('car'),
                  '-rivalcar', LaunchConfiguration('rival_car'),
                  '-rival2car', LaunchConfiguration('rival2_car'),
                  '-sound', LaunchConfiguration('sound'),
                  '-quality', LaunchConfiguration('quality'),
+                 '-gsply', LaunchConfiguration('venue'),
+                 '-gschase', LaunchConfiguration('venue_chase'),
                  PythonExpression(["'-mlagents' if '", LaunchConfiguration('mlagents'), "' == 'true' else '-nomlagents'"]),
                  '-demo', LaunchConfiguration('demo'),
                  # ビルドしたプレイヤーは、この引数が無いと学習器 (mlagents-learn) に繋ぎに行かない (エディタだけ既定で 5004 に繋ぐ)

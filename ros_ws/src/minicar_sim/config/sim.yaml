@@ -41,6 +41,7 @@ vehicle_sim:
     stuck_duration_s: 3.0
     spawn_opponent: false
     opponent_speed_mps: 0.6
+    opponent_lap_s: 8.57     # 決勝の優勝車と同じ速さ (3 分 21 周) で走る。0 にすると opponent_speed_mps の一定の速さ
     opponent_lead_m: 0.8
     opponent_lateral_m: 0.0
     publish_opponent_info: false

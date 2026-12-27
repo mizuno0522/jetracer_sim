@@ -7,6 +7,7 @@ install(PROGRAMS
   scripts/vehicle_sim.py
   scripts/sim_viz.py
   scripts/course.py
+  scripts/race_pace.py
   scripts/camera_info_pub.py
   scripts/export_unity_course.py
   DESTINATION lib/${PROJECT_NAME}
