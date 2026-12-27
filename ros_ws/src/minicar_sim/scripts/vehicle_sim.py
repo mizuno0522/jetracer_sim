@@ -443,6 +443,7 @@ class VehicleSim(Node):
         self.slip_runaway = float(p('slip_runaway').value)
         self.vy = 0.0            # 車体横方向の滑り速度 (左が正)
         self._slip_ratio = 0.0
+        self._ds_wheel_pending = 0.0     # 前回の配信からの車輪の走行距離 [m]
         self._rough_w = 0.0      # ⑦のヨー外乱 (有色雑音)
         self._yaw_split = 0.0    # 左右μ差による持続的なヨー
         self._pitch = 0.0
@@ -1540,7 +1541,7 @@ class VehicleSim(Node):
             ds_wheel = ds_ground / max(1e-6, (1.0 - slip))
 
         self.distance += abs(ds_ground)
-        self._ds_wheel_pending = ds_wheel
+        self._ds_wheel_pending += ds_wheel       # 配信までの全ステップを足す
         self._gimmick = gim
         self._slip = slip
 
@@ -1946,10 +1947,11 @@ class VehicleSim(Node):
             self._pub_range(self.pub_sonar, stamp, 'sonar_front', d_f, 4.0,
                             Range.ULTRASOUND)
 
-        ds = getattr(self, '_ds_wheel_pending', 0.0)
+        ds = self._ds_wheel_pending
         self._ds_wheel_pending = 0.0
         m = Float32()
-        m.data = float(ds * 5.0)   # 20Hz publish 相当にまとめる
+        # 前回の配信からの走行距離 (実機と同じ約束)。直前の 1 ステップ × 5 だと、カメラの描画で間隔が乱れたとき距離が狂う (M-05 04364c9)
+        m.data = float(ds)
         self.pub_wheel.publish(m)
 
         st = VehicleStatus()
