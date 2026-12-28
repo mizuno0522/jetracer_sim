@@ -14,6 +14,7 @@
 ## 今の状態 (v0.4.1)
 
 - 会場のデータ (venue.ply、約 134 MB) は [Release v0.4.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.0) で配っている。`get_venue.sh` で取る
+- **v0.4.0 のデータは、仕切りの位置を直す前のもの。** `course.py` の壁を規約 p.24 に合わせたあと (くさびの先 9.45 m など) のコードと組み合わせると、くさびの先が約 36 cm ずれて写る。新しい位置に合わせたデータは次の Release で配る
 - 組み立て済みの Linux 用プレイヤーは [Release v0.4.1](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.4.1) にある。`./scripts/get_unity_player.sh` で取る (v0.3.0 のプレイヤーは立体の会場を描けない)
 - **Linux では Vulkan が要る。** プレイヤーは何も指定しないと OpenGL Core で起動し、OpenGL では立体の会場を描けない (GaussianSplatting の compute が作れない)。
   `sim_host.launch.py` は `venue:=` を付けたとき `-force-vulkan` を渡す (v0.4.1 から)。プレイヤーを直接起動するときは自分で `-force-vulkan` を付ける。
