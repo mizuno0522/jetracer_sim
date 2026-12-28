@@ -18,6 +18,7 @@
 #   ARROW (alternate|random|left|right|center)、BLUE_MODEL、LOOKAHEAD_M (教師の注視距離)、
 #   PLAYER (Unity プレイヤー。既定は scripts/pick_unity_player.sh が GPU を見て Built-in / URP / HDRP から選ぶ。
 #   BLUE_MODEL を使うときは画像で走るので Built-in に固定。JETRACER_PIPELINE=builtin|urp|hdrp で指定もできる)、UNITY_FPS (既定 60)、
+#   OWN_CAR (青)・RIVAL_CAR (黄)・RIVAL2_CAR (緑) = 車体 (見た目と音だけ): nd (ロードスター) | rx7 | b787 | ae86。default で従来の車体、
 #   RECORD (mp4)・RECORD_FPS・RECORD_WIDTH・RECORD_FROM、UNITY_ARGS、MAX_S (走らせる秒数、既定 180)。
 # Ctrl-C で全部止まる。ログは log/race3_*.log、2 台以上の位置の CSV は log/race3_pose_<ドメイン>.csv。
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -107,7 +108,7 @@ if [ -z "${PLAYER:-}" ]; then
   else PLAYER="$("$REPO/scripts/pick_unity_player.sh")"; fi
 fi
 "$PLAYER" -rosip 127.0.0.1 -rosport "$TCP_PORT" -layout aic -laps 0 \
-  -fps "${UNITY_FPS:-60}" -ownlabel "$BLUE_NAME" -rivallabel "YELLOW (teacher)" -rival2label "GREEN (teacher)" \
+  -fps "${UNITY_FPS:-60}" -owncar "${OWN_CAR-nd}" -rivalcar "${RIVAL_CAR-rx7}" -rival2car "${RIVAL2_CAR-b787}" -ownlabel "$BLUE_NAME" -rivallabel "YELLOW (teacher)" -rival2label "GREEN (teacher)" \
   "${REC_ARGS[@]}" ${UNITY_ARGS:-} -logFile "$LOG/race3_unity.log" &
 UNITY_PID=$!
 PIDS+=($UNITY_PID)

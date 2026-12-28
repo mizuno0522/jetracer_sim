@@ -104,6 +104,9 @@ def generate_launch_description():
                                   LaunchConfiguration('use_camera'), "' == 'true'"])
     lockstep = PythonExpression(["'", sim_mode, "' == 'lockstep'"])
 
+    def race_car(expr):
+        return PythonExpression(["'' if '", LaunchConfiguration('mlagents'), "' == 'true' else "] + expr)
+
     return LaunchDescription([
         DeclareLaunchArgument('course', default_value='minicar',
                               description='minicar (規約 p.24) | fuji (富士スピードウェイ・実車スケール。'
@@ -146,10 +149,16 @@ def generate_launch_description():
                               description='Unity の描画の上限 [FPS] (-fps)。3 台レースで PC が詰まるときに下げる'),
         DeclareLaunchArgument('seed', default_value='0', description='エピソードの seed (imu_sim の乱択化)'),
         # 見た目・音・ML-Agents (Unity だけに効く。物理は変わらない)
-        DeclareLaunchArgument('car', default_value='',
-                              description='自車のボディ: b787 | nd | rx7 | ae86 (空なら従来の見た目)'),
-        DeclareLaunchArgument('rival_car', default_value='', description='相手 (黄) のボディ'),
-        DeclareLaunchArgument('rival2_car', default_value='', description='3 台目 (緑) のボディ'),
+        DeclareLaunchArgument('mlagents', default_value='false',
+                              description='true で Unity に ML-Agents のエージェントを作る (sim_mode:=lockstep と '
+                                          'tools/mlagents/mlagents_gateway.py が要る。docs/mlagents.md)'),
+        # ボディの既定: 自車 = ロードスター、相手 = RX-7、3 台目 = 787B (2026-12-28 水野)。富士の自車は vehicle_profile の車に合わせる。
+        # 学習 (mlagents:=true) は速さを変えないため従来のボディ。mlagents の宣言より後に置くこと (既定値を決めるのに使う)
+        DeclareLaunchArgument('car', default_value=race_car(
+                                  ["{'real_rx7': 'rx7', 'real_b787': 'b787'}.get('", profile, "', 'nd')"]),
+                              description="自車のボディ: nd | rx7 | b787 | ae86 (car:=default で従来の見た目)"),
+        DeclareLaunchArgument('rival_car', default_value=race_car(["'rx7'"]), description='相手 (黄) のボディ'),
+        DeclareLaunchArgument('rival2_car', default_value=race_car(["'b787'"]), description='3 台目 (緑) のボディ'),
         DeclareLaunchArgument('sound', default_value='auto',
                               description='エンジン音: on | off | auto (ミニカーの会場は b787 を選んだ車だけ、実車スケールのコースは自車のボディを選んだとき)'),
         DeclareLaunchArgument('quality', default_value='auto',
@@ -158,9 +167,6 @@ def generate_launch_description():
                               description='写真から作った立体の会場 (.ply) の絶対パス。空なら従来の見た目 (docs/venue.md)'),
         DeclareLaunchArgument('venue_chase', default_value='0',
                               description='1 で追従視点にも立体の会場を描く (重い。カメラ画像の枚数が落ちる)'),
-        DeclareLaunchArgument('mlagents', default_value='false',
-                              description='true で Unity に ML-Agents のエージェントを作る (sim_mode:=lockstep と '
-                                          'tools/mlagents/mlagents_gateway.py が要る。docs/mlagents.md)'),
         DeclareLaunchArgument('ml_port', default_value='5004', description='学習器 (mlagents-learn) のポート'),
         DeclareLaunchArgument('demo', default_value='',
                               description='ML-Agents: 人の運転を <名前>.demo に記録する (mlagents:=true のとき)'),

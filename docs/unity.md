@@ -162,7 +162,7 @@ python3 tools/record_video.py --seconds 60 --scale 3 --hud -o ~/Videos/camera.mp
 
 | 起動引数 (Unity) | launch 引数 | 値 |
 |---|---|---|
-| `-owncar` / `-rivalcar` / `-rival2car` | `car:=` / `rival_car:=` / `rival2_car:=` | `b787` (オレンジ×グリーンのプロトタイプ・閉じたキャノピー・大きなリアウイング) / `nd` (ソウルレッドのロードスター・幌を開けた 2 シーター・右ハンドル) / `rx7` (イエローの FD 系クーペ) / `ae86` (白黒の 3 ドアハッチバック)。省略で従来の見た目。大きさは実車の 1/10 |
+| `-owncar` / `-rivalcar` / `-rival2car` | `car:=` / `rival_car:=` / `rival2_car:=` | `b787` (オレンジ×グリーンのプロトタイプ・閉じたキャノピー・大きなリアウイング) / `nd` (ソウルレッドのロードスター・幌を開けた 2 シーター・右ハンドル) / `rx7` (イエローの FD 系クーペ) / `ae86` (白黒の 3 ドアハッチバック)。**launch の既定 (2026-12-28〜) は自車 `nd`・相手 `rx7`・3 台目 `b787`**。富士の自車は `vehicle_profile` の車に合わせ、学習 (`mlagents:=true`) は従来の見た目のまま。従来の見た目に戻すには `car:=default rival_car:=default rival2_car:=default`。Unity のプレイヤーを直接起動するときは、省略で従来の見た目。大きさは実車の 1/10 |
 | `-sound on\|off\|auto` | `sound:=` | 自車のエンジン音・走行音。`auto` (既定) は実車スケールのコース (富士) では自車のボディを選んだとき、ミニカーの会場では `b787` を選んだ車だけ鳴らす (自車でも相手でもよく、相手の音は離れるほど小さい)。消すなら `off`。`-volume 0〜1`、`-soundvmax` (既定 3.0 m/s を実車の最高速に当てて回転数を決める)。**[M]** で消音 |
 
 ```bash
@@ -198,6 +198,7 @@ minicarbattle2026 の `unity/race3.sh` の JetRacer 版。PC 1 台で 3 台 (青
 BLUE_MODEL=~/jetracer/runs/policy_003/policy.onnx ./tools/race/race3.sh   # 青だけ方策 (画像＋IMU)
 RECORD=~/Videos/race3.mp4 ./tools/race/race3.sh              # 録画 (カウントダウンから)
 ARROW=random MAX_S=300 ./tools/race/race3.sh                 # 矢印の出し方・走らせる秒数
+OWN_CAR=default RIVAL_CAR=default RIVAL2_CAR=default ./tools/race/race3.sh        # 従来の車体 (既定は nd・rx7・b787)
 ```
 
 - 青 (42): カメラあり (Unity が描く)。黄 (43)・緑 (44): 教師・カメラなし (`sim_host.launch.py use_camera:=false`。画像が無いので `failsafe:=false`)。

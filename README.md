@@ -74,7 +74,7 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 | スタート | `ros2 topic pub --once /run std_msgs/Bool "data: true"` |
 | 富士スピードウェイ (実車スケール) | `sim_host.launch.py course:=fuji vehicle_profile:=real_rx7 car:=rx7` (`real_nd`・`real_rx7`・`real_b787`。[docs/fuji.md](docs/fuji.md)) |
 | 立体の会場 (写真と図面から作ったコース。約 130 MB) | `./scripts/get_venue.sh` → `sim_host.launch.py unity_player:=auto venue:=$HOME/jetracer/unity/venue.ply` ([docs/venue.md](docs/venue.md)) |
-| ボディ・エンジン音 | `sim_host.launch.py ... car:=b787 rival_car:=ae86 rival2_car:=rx7` (`b787`・`nd`・`rx7`・`ae86`。見た目と音だけ。[docs/unity.md](docs/unity.md)「ボディとエンジン音」) |
+| ボディ・エンジン音 | `sim_host.launch.py ... car:=b787 rival_car:=ae86 rival2_car:=rx7` (`b787`・`nd`・`rx7`・`ae86`。既定は `nd`・`rx7`・`b787`。見た目と音だけ。[docs/unity.md](docs/unity.md)「ボディとエンジン音」) |
 | プロコンで運転 (realtime) | `ros2 run joy game_controller_node` ＋ `python3 tools/teleop/joy_teleop.py --ros-args -p publish_actuator:=true` (`vehicle_stack` は上げない) |
 | ML-Agents (模倣 → PPO) | 学習器 `mlagents-learn tools/mlagents/config/minicar_bc_ppo.yaml ...` → `sim_host.launch.py sim_mode:=lockstep mlagents:=true` ＋ `tools/mlagents/mlagents_gateway.py`。人の運転の記録は `demo:=<名前>` ([docs/mlagents.md](docs/mlagents.md)) |
 | 3 台レース (PC 1 台・Unity) | `./tools/race/race3.sh` (3 台とも教師。`BLUE_MODEL=<onnx>` で青だけ方策。[docs/unity.md](docs/unity.md)「3 台レース」) |
