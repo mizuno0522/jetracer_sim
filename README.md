@@ -79,6 +79,8 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 | ML-Agents (模倣 → PPO) | 学習器 `mlagents-learn tools/mlagents/config/minicar_bc_ppo.yaml ...` → `sim_host.launch.py sim_mode:=lockstep mlagents:=true` ＋ `tools/mlagents/mlagents_gateway.py`。人の運転の記録は `demo:=<名前>` ([docs/mlagents.md](docs/mlagents.md)) |
 | 3 台レース (PC 1 台・Unity) | `./tools/race/race3.sh` (3 台とも教師。`BLUE_MODEL=<onnx>` で青だけ方策。[docs/unity.md](docs/unity.md)「3 台レース」) |
 
+> **立体の会場のデータについて:** 会場データは補正 AI（Difix3D+）を使って作成。研究・評価目的に限る。
+
 ## 何を流用し、何を足したか
 
 | 層 | 既存 sim (M-05) | JetRacer 機 | 扱い |
