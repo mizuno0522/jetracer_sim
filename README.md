@@ -1,5 +1,7 @@
 # JetRacer sim
 
+> **はじめての方へ**: 環境づくりの入口は [docs/first_steps.md](docs/first_steps.md)。Mac・Windows でも Docker だけで試せます。足りない物は `./scripts/doctor.sh` が教えます。
+
 > **他チームの方へ**: JetRacer ベースのソフトをこの sim で走らせる手順は [docs/for_teams.md](docs/for_teams.md) (v0.3.0・試用版。信頼度の表を先に読んでください)。ビルド済み Unity プレイヤーは [Release v0.2.0](https://github.com/mizuno0522/jetracer_sim/releases/tag/v0.2.0)。
 
 自動運転ミニカーバトル 2026 のコースを **JetRacer ベースの車両 (Tamiya TT-02 4WD ＋ Jetson Orin Nano ＋ CSI カメラ ＋ 6 軸 IMU)** で走らせるための、ROS 2 ＋ Unity シミュレータ。
@@ -79,6 +81,8 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 | ML-Agents (模倣 → PPO) | 学習器 `mlagents-learn tools/mlagents/config/minicar_bc_ppo.yaml ...` → `sim_host.launch.py sim_mode:=lockstep mlagents:=true` ＋ `tools/mlagents/mlagents_gateway.py`。人の運転の記録は `demo:=<名前>` ([docs/mlagents.md](docs/mlagents.md)) |
 | 3 台レース (PC 1 台・Unity) | `./tools/race/race3.sh` (3 台とも教師。`BLUE_MODEL=<onnx>` で青だけ方策。[docs/unity.md](docs/unity.md)「3 台レース」) |
 
+> **立体の会場のデータについて:** 会場データは補正 AI（Difix3D+）を使って作成。研究・評価目的に限る。
+
 ## 何を流用し、何を足したか
 
 | 層 | 既存 sim (M-05) | JetRacer 機 | 扱い |
@@ -126,6 +130,7 @@ ros2 topic echo /sim/ground_truth --once   # lap・cte_m・u/v_px (先行注視�
 
 | | |
 |---|---|
+| [docs/first_steps.md](docs/first_steps.md) | **はじめての人向け**: パソコン別の環境づくり、Docker でのお試し、困ったとき |
 | [docs/for_teams.md](docs/for_teams.md) | **他チーム向け**: JetRacer 標準のコードをこの sim で走らせる手順と、各数値の信頼度 |
 | [docs/architecture.md](docs/architecture.md) | 境界と凍結するトピック・sim を動かす 2 通りの車両ソフト・カメラの幾何・3 つの時計・ノードの契約 |
 | [docs/setup.md](docs/setup.md) | 2 ホスト (sim PC ＋ Jetson) の環境構築。`sudo ./scripts/setup_host.sh {jetson\|pc}` で一気に作る → `p9_check.sh` → P9 接続手順 |
